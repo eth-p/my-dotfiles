@@ -32,6 +32,19 @@ in
 {
   options.my-dotfiles.programs.uv = {
     enable = lib.mkEnableOption "install and configure uv";
+
+    package = lib.mkOption {
+      type = lib.types.package;
+      description = "The uv nix package.";
+      default = pkgs.uv;
+    };
+
+    environmentVariables = lib.mkOption {
+      type = lib.types.attrsOf lib.types.str;
+      description = "Environment variables added to uv executables.";
+      default = { };
+    };
+
     inPrompt = lib.mkEnableOption "show Python venv info in the shell prompt" // {
       default = true;
     };
@@ -39,7 +52,7 @@ in
     index = lib.mkOption {
       type = lib.types.listOf indexType;
       description = "List of PyPI indexes for uv to use.";
-      default = [];
+      default = [ ];
     };
   };
 
@@ -49,7 +62,17 @@ in
     {
       programs.uv = {
         enable = true;
-        settings = lib.optionalAttrs (cfg.index != []) {
+
+        package =
+          if cfg.environmentVariables == { } then
+            cfg.package
+          else
+            pkgs.callPackage ./uv-wrapped.nix {
+              uv = cfg.package;
+              inherit (cfg) environmentVariables;
+            };
+
+        settings = lib.optionalAttrs (cfg.index != [ ]) {
           index = cfg.index;
         };
       };
