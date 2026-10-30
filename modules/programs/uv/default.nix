@@ -15,12 +15,31 @@ let
   cfg = config.my-dotfiles.programs.uv;
   cfgGlobal = config.my-dotfiles.global;
   nerdOr = my-dotfiles.lib.text.nerdOr cfgGlobal.nerdfonts;
+
+  indexType = lib.types.submodule {
+    options = {
+      name = lib.mkOption {
+        type = lib.types.str;
+        description = "Name of the PyPI index.";
+      };
+      url = lib.mkOption {
+        type = lib.types.str;
+        description = "The index URL.";
+      };
+    };
+  };
 in
 {
   options.my-dotfiles.programs.uv = {
     enable = lib.mkEnableOption "install and configure uv";
     inPrompt = lib.mkEnableOption "show Python venv info in the shell prompt" // {
       default = true;
+    };
+
+    index = lib.mkOption {
+      type = lib.types.listOf indexType;
+      description = "List of PyPI indexes for uv to use.";
+      default = [];
     };
   };
 
@@ -30,6 +49,9 @@ in
     {
       programs.uv = {
         enable = true;
+        settings = lib.optionalAttrs (cfg.index != []) {
+          index = cfg.index;
+        };
       };
     }
 
