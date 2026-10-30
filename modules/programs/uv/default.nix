@@ -1,7 +1,7 @@
-# my-dotfiles | Copyright (C) 2025 eth-p
+# my-dotfiles | Copyright (C) 2026 eth-p
 # Repository: https://github.com/eth-p/my-dotfiles
 #
-# Program: https://github.com/ajeetdsouza/zoxide
+# Program: https://docs.astral.sh/uv/
 # ==============================================================================
 {
   lib,
