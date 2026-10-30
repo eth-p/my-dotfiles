@@ -49,6 +49,12 @@ in
       default = true;
     };
 
+    network.timeout = lib.mkOption {
+      type = lib.types.nullOr lib.types.int;
+      description = "Network timeout for uv in seconds.";
+      default = null;
+    };
+
     index = lib.mkOption {
       type = lib.types.listOf indexType;
       description = "List of PyPI indexes for uv to use.";
@@ -56,58 +62,78 @@ in
     };
   };
 
-  config = mkIf cfg.enable (mkMerge [
-
-    # Configure uv.
-    {
-      programs.uv = {
-        enable = true;
-
-        package =
-          if cfg.environmentVariables == { } then
-            cfg.package
-          else
-            pkgs.callPackage ./uv-wrapped.nix {
-              uv = cfg.package;
-              inherit (cfg) environmentVariables;
-            };
-
-        settings = lib.optionalAttrs (cfg.index != [ ]) {
-          index = cfg.index;
+  config =
+    let
+      finalEnvironmentVariables =
+        cfg.environmentVariables
+        // lib.optionalAttrs (cfg.network.timeout != null) {
+          UV_HTTP_TIMEOUT = toString cfg.network.timeout;
         };
-      };
-    }
 
-    # Configure oh-my-posh to show Python venv info.
-    (mkIf cfg.inPrompt {
-      my-dotfiles.programs.oh-my-posh.envAnnotations.venv = {
-        priority = 0;
-        type = "python";
+    in
+    mkMerge [
+      {
+        assertions = [
+          {
+            assertion =
+              cfg.network.timeout == null || !(builtins.hasAttr "UV_HTTP_TIMEOUT" cfg.environmentVariables);
+            message = "UV_HTTP_TIMEOUT must not be specified in environmentVariables when my-dotfiles.programs.uv.network.timeout is set.";
+          }
+        ];
+      }
+      (mkIf cfg.enable (mkMerge [
 
-        foreground = "p:envs_fg_venv";
-        background = "p:envs_bg";
+        # Configure uv.
+        {
+          programs.uv = {
+            enable = true;
 
-        style = "diamond";
-        leading_diamond = " ";
-        trailing_diamond = "";
+            package =
+              if cfg.environmentVariables == { } then
+                cfg.package
+              else
+                pkgs.callPackage ./uv-wrapped.nix {
+                  uv = cfg.package;
+                  environmentVariables = finalEnvironmentVariables;
+                };
 
-        display_mode = "environment"; # Only show within a venv.
-        display_default = false;
-        fetch_virtual_env = false;
-        cache_duration = "30s";
-        tooling = [ "uv" ];
+            settings = lib.optionalAttrs (cfg.index != [ ]) {
+              index = cfg.index;
+            };
+          };
+        }
 
-        template = (
-          builtins.concatStringsSep "" [
-            (
-              # EC39
-              nerdOr " " "Py "
-            )
-            "{{ .Major }}.{{ .Minor }}"
-          ]
-        );
-      };
-    })
+        # Configure oh-my-posh to show Python venv info.
+        (mkIf cfg.inPrompt {
+          my-dotfiles.programs.oh-my-posh.envAnnotations.venv = {
+            priority = 0;
+            type = "python";
 
-  ]);
+            foreground = "p:envs_fg_venv";
+            background = "p:envs_bg";
+
+            style = "diamond";
+            leading_diamond = " ";
+            trailing_diamond = "";
+
+            display_mode = "environment"; # Only show within a venv.
+            display_default = false;
+            fetch_virtual_env = false;
+            cache_duration = "30s";
+            tooling = [ "uv" ];
+
+            template = (
+              builtins.concatStringsSep "" [
+                (
+                  # EC39
+                  nerdOr " " "Py "
+                )
+                "{{ .Major }}.{{ .Minor }}"
+              ]
+            );
+          };
+        })
+
+      ]))
+    ];
 }
