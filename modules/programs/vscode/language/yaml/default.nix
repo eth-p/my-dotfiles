@@ -37,5 +37,15 @@ in
         };
       };
     }
+
+    # Install the YAML Outline extension.
+    # https://marketplace.visualstudio.com/items?itemName=wongyouth.yaml-outline
+    {
+      programs.vscode = {
+        profiles.default.extensions = with extensions; [
+          wongyouth.yaml-outline
+        ];
+      };
+    }
   ]);
 }
