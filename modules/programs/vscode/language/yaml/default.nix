@@ -38,6 +38,25 @@ in
       };
     }
 
+    # vscode-yaml will automatically update settings.json to add exclusions if
+    # it detects specific extensions are installed. Settings are read-only on
+    # purpose, so the same behaviour has to be implemented in nix:
+    #
+    # https://github.com/redhat-developer/vscode-yaml/issues/1251
+    (mkIf (vscodeCfg.github.enable) {
+      # gitHub.vscode-github-actions
+      programs.vscode.profiles.default.userSettings = {
+        "yaml.disableSchemaDetection" = [
+          "**/.github/workflows/*.yml"
+          "**/.github/workflows/*.yaml"
+          "**/.gitea/workflows/*.yml"
+          "**/.gitea/workflows/*.yaml"
+          "**/.forgejo/workflows/*.yml"
+          "**/.forgejo/workflows/*.yaml"
+        ];
+      };
+    })
+
     # Install the YAML Outline extension.
     # https://marketplace.visualstudio.com/items?itemName=wongyouth.yaml-outline
     {
