@@ -12,19 +12,19 @@
   autoPatchelfHook,
 }:
 let
-  version = "31.3.0";
+  version = "32.0.0";
   downloads = {
     "x86_64-linux" = {
       url = "https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/v${version}/posh-linux-amd64";
-      hash = "sha256-kqJTtgfbxjL55Fyd4Gy5ZQoaPnw23yASp7dgDyLcrYA=";
+      hash = "sha256-VfmxXkmCe/LXm9r94o6TgItvhL52d9uOOyGWdysIGiY=";
     };
     "aarch64-linux" = {
       url = "https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/v${version}/posh-linux-arm64";
-      hash = "sha256-Y4ihHPDiKOWRo21qYCTsc9v2SdW1PzRC2Fuzfxhx8e0=";
+      hash = "sha256-CBzvhuG4oaC5C3DXsa4XN7/IlwLyvMB5rvOJ4IDVEAQ=";
     };
     "aarch64-darwin" = {
       url = "https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/v${version}/posh-darwin-arm64";
-      hash = "sha256-kDEfbeTneLapVhps0M7YE/u+ytgCkI7Z27/1aoR93Qo=";
+      hash = "sha256-yB8tLWSxlEHP08ADAEiceGAekx1DiFtqzX7Gh6+BIuY=";
     };
   };
 in
