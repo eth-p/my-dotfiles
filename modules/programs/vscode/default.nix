@@ -27,7 +27,6 @@ in
     ./editor.nix
     ./terminal.nix
     ./terminal-integration-fish.nix
-    ./terminal-integration-devenv.nix
     ./theme.nix
   ];
 
