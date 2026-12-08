@@ -19,16 +19,15 @@ in
 {
   options.my-dotfiles.programs.devenv = {
     enable = lib.mkEnableOption "install devenv";
+    enableShellIntegration = lib.mkEnableOption "enable shell integration for devenv";
     inPrompt = lib.mkEnableOption "show git info in the shell prompt";
   };
 
   config = mkIf cfg.enable (mkMerge [
 
-    # Configure devenv.
+    # Enable devenv.
     {
-      home.packages = [
-        pkgs.devenv
-      ];
+      programs.devenv.enable = true;
     }
 
     # Configure oh-my-posh to show devenv info.
@@ -55,6 +54,11 @@ in
           ]
         );
       };
+    })
+
+    # Configure shell integration.
+    (mkIf cfg.enableShellIntegration {
+      programs.devenv.enableFishIntegration = true;
     })
 
   ]);
