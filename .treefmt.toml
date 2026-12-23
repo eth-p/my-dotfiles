@@ -26,8 +26,8 @@ excludes = [
   "result/**",
 ]
 
-[formatter.prettier]
-command = "prettier"
+[formatter.oxfmt]
+command = "oxfmt"
 options = ["--write"]
 excludes = []
 includes = [

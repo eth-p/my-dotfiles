@@ -31,7 +31,7 @@
 
         # Formatters
         pkgs.treefmt
-        pkgs.nodePackages.prettier
+        pkgs.oxfmt
         pkgs.shfmt
         pkgs.nixfmt
         pkgs.stylua
