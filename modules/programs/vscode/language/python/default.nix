@@ -52,6 +52,10 @@ in
           "python.analysis.typeCheckingMode" = "basic";
         };
       };
+
+      nixpkgs.config.allowUnfreePackages = [
+        "vscode-extension-MS-python-vscode-pylance"
+      ];
     }
 
   ]);
