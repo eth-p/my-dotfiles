@@ -77,17 +77,28 @@
           overlays ? [ ],
           extraSpecialArgs ? { },
         }:
-        home-manager.lib.homeManagerConfiguration {
+        let
+          # Instantiate nixpkgs using the output of the hmConfig.
           pkgs = import nixpkgs {
             inherit system;
             overlays = hmOverlays ++ overlays;
+            config = {
+              inherit (hmConfig.config.nixpkgs) allowUnfreePackages;
+            };
           };
 
-          modules = hmModules ++ modules ++ (if profile == null then [ ] else myProfiles."${profile}");
-          extraSpecialArgs = extraSpecialArgs // {
-            my-dotfiles = selfLibPackages;
+          # Instantiate the HM config using nixpkgs.
+          # This only works because of lazy eval.
+          hmConfig = home-manager.lib.homeManagerConfiguration {
+            inherit pkgs;
+
+            modules = hmModules ++ modules ++ (if profile == null then [ ] else myProfiles."${profile}");
+            extraSpecialArgs = extraSpecialArgs // {
+              my-dotfiles = selfLibPackages;
+            };
           };
-        };
+        in
+        hmConfig;
 
       # The library functions exported from this flake.
       # It only has access to the nixpkgs lib and itself.
